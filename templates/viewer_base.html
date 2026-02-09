@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentation — Strique.io</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #1a1a1a; }
+    .controls {
+      position: fixed;
+      bottom: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      z-index: 100;
+      background: rgba(0,0,0,0.7);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+    }
+    .controls button {
+      background: #FF4500;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .controls button:hover { background: #e63900; }
+    .slide-num { color: rgba(255,255,255,0.6); font-size: 0.875rem; min-width: 4rem; text-align: center; }
+    .slide-container {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+    section.slide {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow: auto;
+    }
+    section.slide.active { display: flex; }
+    .slide-content {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+    }
+    .slide-content table {
+      max-width: 100%;
+      table-layout: fixed;
+    }
+    .slide-content td,
+    .slide-content th {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      word-wrap: break-word;
+    }
+  </style>
+  <style id="marp-style">{{STYLE}}</style>
+</head>
+<body>
+  <div class="slide-container">
+    {{SLIDES}}
+  </div>
+  <div class="controls">
+    <button type="button" id="prev">Previous</button>
+    <span class="slide-num" id="slideNum">1 / 1</span>
+    <button type="button" id="next">Next</button>
+  </div>
+  <script>
+    const slides = document.querySelectorAll('section.slide');
+    let idx = 0;
+    function show() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.getElementById('slideNum').textContent = (idx + 1) + ' / ' + slides.length;
+    }
+    document.getElementById('prev').onclick = () => { idx = Math.max(0, idx - 1); show(); };
+    document.getElementById('next').onclick = () => { idx = Math.min(slides.length - 1, idx + 1); show(); };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { idx = Math.max(0, idx - 1); show(); }
+      if (e.key === 'ArrowRight') { idx = Math.min(slides.length - 1, idx + 1); show(); }
+    });
+    show();
+  </script>
+</body>
+</html>

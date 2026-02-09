@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strique.io — Slide Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { overflow-x: hidden; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #ffffff;
+      color: #1A1A1A;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow-x: hidden;
+      width: 100%;
+    }
+    #uploadSection,
+    .result {
+      width: 100%;
+      min-width: 280px;
+      max-width: 520px;
+      text-align: center;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+      line-height: 1.5;
+      padding: 0 0.5rem;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .upload-zone {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      border: 2px dashed #ccc;
+      border-radius: 16px;
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #fafafa;
+    }
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: #FF4500;
+      background: #fff8f5;
+    }
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+    .upload-zone > div {
+      display: block;
+      width: 100%;
+    }
+    .upload-zone .icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #999;
+    }
+    .upload-zone .hint {
+      color: #666;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #FF4500;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #e63900; }
+    .btn.secondary {
+      background: #1A1A1A;
+      color: white;
+    }
+    .btn.secondary:hover { background: #333; }
+    .result {
+      display: none;
+      width: 100%;
+      max-width: 100%;
+      text-align: center;
+      padding: 2rem;
+      background: #f9f9f9;
+      border-radius: 16px;
+    }
+    .result h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1.5rem;
+      color: #1A1A1A;
+    }
+    .result .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+    .share-row {
+      width: 100%;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .share-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.875rem;
+    }
+    .share-row button {
+      white-space: nowrap;
+    }
+    .error {
+      color: #c00;
+      background: #ffe0e0;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .spinner {
+      display: none;
+      width: 2rem;
+      height: 2rem;
+      border: 3px solid #eee;
+      border-top-color: #FF4500;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 1rem auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .back-link {
+      margin-top: 1.5rem;
+      color: #666;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .back-link:hover { color: #1A1A1A; }
+  </style>
+</head>
+<body>
+  <div id="uploadSection" style="display: block;">
+    <h1>Strique.io</h1>
+    <p class="subtitle">Upload CSV or Excel to generate your presentation</p>
+    <label class="upload-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
+      <div class="icon">📊</div>
+      <div>Drop your file here or click to browse</div>
+      <div class="hint">CSV, .xlsx, or .xls — max 50 MB</div>
+    </label>
+    <div class="spinner" id="spinner"></div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <div class="result" id="resultSection">
+    <h2>Presentation ready</h2>
+    <div class="actions">
+      <a id="downloadBtn" class="btn" href="#" download>Download .md</a>
+      <a id="downloadPptxBtn" class="btn secondary" href="#" download>Download .pptx</a>
+      <div class="share-row">
+        <input type="text" id="viewUrl" readonly>
+        <button type="button" class="btn secondary" id="copyBtn">Copy link</button>
+      </div>
+      <a id="openPreview" class="btn secondary" href="#" target="_blank" rel="noopener">Open live preview</a>
+    </div>
+    <div class="back-link" id="backLink">Upload another file</div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const spinner = document.getElementById('spinner');
+    const errorEl = document.getElementById('error');
+    const uploadSection = document.getElementById('uploadSection');
+    const resultSection = document.getElementById('resultSection');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const downloadPptxBtn = document.getElementById('downloadPptxBtn');
+    const viewUrl = document.getElementById('viewUrl');
+    const copyBtn = document.getElementById('copyBtn');
+    const openPreview = document.getElementById('openPreview');
+    const backLink = document.getElementById('backLink');
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.style.display = 'block';
+      spinner.style.display = 'none';
+    }
+
+    function hideError() {
+      errorEl.style.display = 'none';
+    }
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
+      dropZone.addEventListener(ev, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.toggle('dragover', ['dragenter', 'dragover'].includes(ev));
+      });
+    });
+
+    dropZone.addEventListener('drop', e => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) fileInput.files = e.dataTransfer.files;
+      upload();
+    });
+
+    fileInput.addEventListener('change', () => upload());
+
+    function upload() {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      hideError();
+      spinner.style.display = 'block';
+
+      const form = new FormData();
+      form.append('file', file);
+
+      fetch('/upload', {
+        method: 'POST',
+        body: form
+      })
+        .then(r => r.json().then(data => ({ ok: r.ok, data })))
+        .then(({ ok, data }) => {
+          spinner.style.display = 'none';
+          if (!ok) {
+            showError(data.error || 'Upload failed');
+            return;
+          }
+          uploadSection.style.display = 'none';
+          resultSection.style.display = 'block';
+          downloadBtn.href = data.download_url;
+          downloadPptxBtn.href = data.download_pptx_url || data.download_url;
+          viewUrl.value = data.view_url;
+          openPreview.href = data.view_url;
+        })
+        .catch(() => {
+          spinner.style.display = 'none';
+          showError('Network error. Please try again.');
+        });
+    }
+
+    copyBtn.addEventListener('click', () => {
+      viewUrl.select();
+      document.execCommand('copy');
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy link'; }, 2000);
+    });
+
+    backLink.addEventListener('click', () => {
+      resultSection.style.display = 'none';
+      uploadSection.style.display = 'block';
+      fileInput.value = '';
+    });
+  </script>
+</body>
+</html>
